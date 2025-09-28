@@ -1,0 +1,421 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Base User model for authentication and contributions
+model User {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  name          String?
+  phone         String?
+  avatar        String?
+  role          UserRole @default(USER)
+  verified      Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  
+  // Relations
+  contributions UserContribution[]
+  searchLogs    SearchLog[]
+  notifications Notification[]
+  
+  @@map("users")
+}
+
+enum UserRole {
+  USER
+  MODERATOR
+  ADMIN
+}
+
+// Category model for organizing directory entries
+model Category {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  icon        String?
+  color       String?
+  parentId    String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  // Relations
+  parent   Category?  @relation("CategoryHierarchy", fields: [parentId], references: [id])
+  children Category[] @relation("CategoryHierarchy")
+  entries  DirectoryEntry[]
+  
+  @@map("categories")
+}
+
+// Location model for addresses and coordinates
+model Location {
+  id          String   @id @default(cuid())
+  address     String
+  street      String?
+  city        String   @default("Abuja")
+  state       String   @default("FCT")
+  postalCode  String?
+  country     String   @default("Nigeria")
+  latitude    Float?
+  longitude   Float?
+  area        String?
+  landmark    String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  // Relations
+  entries DirectoryEntry[]
+  
+  @@map("locations")
+}
+
+// Contact model for contact details
+model Contact {
+  id         String   @id @default(cuid())
+  phone      String?
+  email      String?
+  website    String?
+  facebook   String?
+  twitter    String?
+  instagram  String?
+  linkedin   String?
+  whatsapp   String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  
+  // Relations
+  entries DirectoryEntry[]
+  
+  @@map("contacts")
+}
+
+// Base Directory Entry model
+model DirectoryEntry {
+  id              String            @id @default(cuid())
+  name            String
+  slug            String            @unique
+  description     String?
+  categoryId      String
+  locationId      String
+  contactId       String
+  status          EntryStatus       @default(PENDING)
+  verified        Boolean           @default(false)
+  featured        Boolean           @default(false)
+  views           Int               @default(0)
+  rating          Float?
+  reviewCount     Int               @default(0)
+  openingHours    String?           // JSON string for opening hours
+  tags            String?           // JSON string array for tags
+  images          String?           // JSON string array for image URLs
+  metadata        String?           // JSON string for additional metadata
+  lastVerifiedAt  DateTime?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  
+  // Relations
+  category     Category           @relation(fields: [categoryId], references: [id])
+  location     Location           @relation(fields: [locationId], references: [id])
+  contact      Contact            @relation(fields: [contactId], references: [id])
+  business     Business?
+  school       School?
+  embassy      Embassy?
+  government   GovernmentInstitution?
+  ngo          NGO?
+  individual   Individual?
+  contributions UserContribution[]
+  searchLogs   SearchLog[]
+  
+  @@map("directory_entries")
+}
+
+enum EntryStatus {
+  PENDING
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+}
+
+// Business specific details
+model Business {
+  id               String      @id @default(cuid())
+  entryId          String      @unique
+  businessType     BusinessType
+  services         String?     // JSON string array for services offered
+  products         String?     // JSON string array for products
+  establishedYear  Int?
+  employeesCount   Int?
+  annualRevenue    String?     // Range or estimate
+  certifications   String?     // JSON string array for certifications
+  paymentMethods   String?     // JSON string array for payment methods
+  deliveryOptions  String?     // JSON string array for delivery options
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+  
+  // Relations
+  entry DirectoryEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  
+  @@map("businesses")
+}
+
+enum BusinessType {
+  RETAIL
+  SERVICE
+  MANUFACTURING
+  TECHNOLOGY
+  HOSPITALITY
+  HEALTHCARE
+  FINANCIAL
+  EDUCATIONAL
+  ENTERTAINMENT
+  PROFESSIONAL
+  OTHER
+}
+
+// School specific details
+model School {
+  id                String       @id @default(cuid())
+  entryId           String       @unique
+  schoolType        SchoolType
+  affiliation       String?
+  establishedYear   Int?
+  studentPopulation Int?
+  accreditation     String?      // JSON string array for accreditations
+  programs          String?      // JSON string array for programs offered
+  facilities        String?      // JSON string array for facilities
+  tuitionRange      String?      // Range of tuition fees
+  admissionProcess  String?
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+  
+  // Relations
+  entry DirectoryEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  
+  @@map("schools")
+}
+
+enum SchoolType {
+  UNIVERSITY
+  POLYTECHNIC
+  COLLEGE
+  SECONDARY
+  PRIMARY
+  NURSERY
+  VOCATIONAL
+  TRAINING_CENTER
+  MONTESSORI
+  INTERNATIONAL
+}
+
+// Embassy specific details
+model Embassy {
+  id                  String      @id @default(cuid())
+  entryId             String      @unique
+  country             String
+  embassyType         EmbassyType
+  ambassador          String?
+  jurisdiction        String?     // JSON string array for areas covered
+  services            String?     // JSON string array for services (visa, consular, etc.)
+  officeHours         String?     // JSON string
+  emergencyContact    String?
+  visaRequirements    String?     // JSON string
+  appointmentSystem   String?
+  socialMedia         String?     // JSON string
+  createdAt           DateTime    @default(now())
+  updatedAt           DateTime    @updatedAt
+  
+  // Relations
+  entry DirectoryEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  
+  @@map("embassies")
+}
+
+enum EmbassyType {
+  EMBASSY
+  HIGH_COMMISSION
+  CONSULATE
+  CONSULATE_GENERAL
+  HONORARY_CONSULATE
+}
+
+// Government Institution specific details
+model GovernmentInstitution {
+  id                  String      @id @default(cuid())
+  entryId             String      @unique
+  institutionType     GovtType
+  ministry            String?
+  department          String?
+  jurisdiction        String?
+  services            String?     // JSON string array for services provided
+  headOfAgency        String?
+  operatingHours      String?     // JSON string
+  website            String?
+  publicAccess        Boolean     @default(true)
+  createdAt           DateTime    @default(now())
+  updatedAt           DateTime    @updatedAt
+  
+  // Relations
+  entry DirectoryEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  
+  @@map("government_institutions")
+}
+
+enum GovtType {
+  MINISTRY
+  AGENCY
+  PARASTATAL
+  COMMISSION
+  AUTHORITY
+  BUREAU
+  COUNCIL
+  TRIBUNAL
+  LOCAL_GOVERNMENT
+}
+
+// NGO specific details
+model NGO {
+  id                  String      @id @default(cuid())
+  entryId             String      @unique
+  ngoType             NGOType
+  focusArea           String?     // JSON string array for focus areas
+  mission             String?
+  vision              String?
+  registrationNumber  String?
+  foundedYear         Int?
+  staffCount          Int?
+  volunteerCount      Int?
+  beneficiaries       String?
+  fundingSources      String?     // JSON string array for funding sources
+  projects            String?     // JSON string array for current and past projects
+  partnerships        String?     // JSON string array for partner organizations
+  createdAt           DateTime    @default(now())
+  updatedAt           DateTime    @updatedAt
+  
+  // Relations
+  entry DirectoryEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  
+  @@map("ngos")
+}
+
+enum NGOType {
+  CHARITY
+  FOUNDATION
+  ASSOCIATION
+  SOCIETY
+  TRUST
+  COOPERATIVE
+  COMMUNITY_BASED
+  FAITH_BASED
+  INTERNATIONAL
+}
+
+// Individual specific details
+model Individual {
+  id                  String      @id @default(cuid())
+  entryId             String      @unique
+  profession          String
+  expertise           String?     // JSON string array for expertise
+  experience          String?     // Years of experience
+  qualifications      String?     // JSON string array for qualifications
+  achievements        String?     // JSON string array for achievements
+  currentPosition    String?
+  currentOrganization String?
+  bio                 String?
+  consultationFee     String?
+  availability        String?     // JSON string for availability
+  languages           String?     // JSON string array for languages spoken
+  createdAt           DateTime    @default(now())
+  updatedAt           DateTime    @updatedAt
+  
+  // Relations
+  entry DirectoryEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  
+  @@map("individuals")
+}
+
+// User contributions for suggesting updates or corrections
+model UserContribution {
+  id              String            @id @default(cuid())
+  userId          String
+  entryId         String
+  type            ContributionType
+  description     String
+  suggestedData   String?           // JSON string with suggested changes
+  status          ContributionStatus @default(PENDING)
+  reviewedBy      String?
+  reviewNotes     String?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  
+  // Relations
+  user  User           @relation(fields: [userId], references: [id])
+  entry DirectoryEntry @relation(fields: [entryId], references: [id])
+  
+  @@map("user_contributions")
+}
+
+enum ContributionType {
+  UPDATE
+  CORRECTION
+  NEW_ENTRY
+  DELETE_REQUEST
+  FLAG_INAPPROPRIATE
+}
+
+enum ContributionStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  UNDER_REVIEW
+}
+
+// Search logs for analytics and improving search
+model SearchLog {
+  id          String   @id @default(cuid())
+  userId      String?
+  query       String
+  category    String?
+  location    String?
+  results     Int
+  clickedId   String?
+  createdAt   DateTime @default(now())
+  
+  // Relations
+  user   User?            @relation(fields: [userId], references: [id])
+  entry  DirectoryEntry?  @relation(fields: [clickedId], references: [id])
+  
+  @@map("search_logs")
+}
+
+// Notifications for users
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  title     String
+  message   String
+  type      NotificationType
+  read      Boolean          @default(false)
+  data      String?          // JSON string for additional data
+  createdAt DateTime         @default(now())
+  
+  // Relations
+  user User @relation(fields: [userId], references: [id])
+  
+  @@map("notifications")
+}
+
+enum NotificationType {
+  FEATURED_LISTING
+  EMBASSY_ANNOUNCEMENT
+  GOVERNMENT_ALERT
+  SYSTEM_UPDATE
+  MARKETING
+  REMINDER
+}
