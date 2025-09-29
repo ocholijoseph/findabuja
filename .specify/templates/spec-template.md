@@ -10,15 +10,18 @@
 1. Parse user description from Input
    → If empty: ERROR "No feature description provided"
 2. Extract key concepts from description
-   → Identify: actors, actions, data, constraints
+   → Identify: actors, actions, data, constraints, AI needs, compliance
 3. For each unclear aspect:
    → Mark with [NEEDS CLARIFICATION: specific question]
 4. Fill User Scenarios & Testing section
    → If no clear user flow: ERROR "Cannot determine user scenarios"
+   → Include multi-platform (web/mobile), offline scenarios
 5. Generate Functional Requirements
    → Each requirement must be testable
    → Mark ambiguous requirements
+   → Include AI-powered features if applicable
 6. Identify Key Entities (if data involved)
+   → Extract compliance and AI constraints (e.g., data privacy, model accuracy)
 7. Run Review Checklist
    → If any [NEEDS CLARIFICATION]: WARN "Spec has uncertainties"
    → If implementation details found: ERROR "Remove tech details"
@@ -49,6 +52,8 @@ When creating this spec from a user prompt:
    - Error handling behaviors
    - Integration requirements
    - Security/compliance needs
+   - AI model accuracy thresholds
+   - Multi-language support details
 
 ---
 
@@ -64,6 +69,8 @@ When creating this spec from a user prompt:
 ### Edge Cases
 - What happens when [boundary condition]?
 - How does system handle [error scenario]?
+- Offline access to cached data?
+- Multi-language search results?
 
 ## Requirements *(mandatory)*
 
@@ -82,6 +89,20 @@ When creating this spec from a user prompt:
 - **[Entity 1]**: [What it represents, key attributes without implementation]
 - **[Entity 2]**: [What it represents, relationships to other entities]
 
+### Non-Functional Requirements *(include for performance, security)*
+- **NFR-001**: System MUST respond to searches in under [NEEDS CLARIFICATION: time threshold]
+- **NFR-002**: App MUST support offline access to [NEEDS CLARIFICATION: specific features]
+
+### Data Compliance *(include if handling personal/public data)*
+- **DC-001**: All data collection MUST comply with Nigerian Data Protection Act (NDPA)
+- **DC-002**: Scraping MUST respect robots.txt and rate limits; no sensitive data extraction
+- **DC-003**: User-submitted updates MUST include consent and verification steps
+
+### AI Requirements *(include if AI features involved)*
+- **AI-001**: AI extraction MUST achieve >95% accuracy for entity details (name, address, category)
+- **AI-002**: System MUST deduplicate listings using similarity thresholds
+- **AI-003**: Recommendations MUST be based on user location and category preferences
+
 ---
 
 ## Review & Acceptance Checklist
@@ -99,6 +120,8 @@ When creating this spec from a user prompt:
 - [ ] Success criteria are measurable
 - [ ] Scope is clearly bounded
 - [ ] Dependencies and assumptions identified
+- [ ] Compliance requirements addressed (NDPA, ethical AI)
+- [ ] AI features have defined accuracy/performance metrics
 
 ---
 
@@ -111,6 +134,8 @@ When creating this spec from a user prompt:
 - [ ] User scenarios defined
 - [ ] Requirements generated
 - [ ] Entities identified
+- [ ] Compliance/AI constraints extracted
 - [ ] Review checklist passed
 
 ---
+*Based on Constitution v2.0.0 - See `/memory/constitution.md`*

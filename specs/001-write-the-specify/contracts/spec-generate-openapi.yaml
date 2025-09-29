@@ -1,0 +1,99 @@
+openapi: 3.0.0
+info:
+  title: Spec Generation API
+  description: API for generating feature specifications from natural language descriptions.
+  version: 1.0.0
+servers:
+  - url: http://localhost:3000/api
+    description: Local development server
+paths:
+  /spec-generate:
+    post:
+      summary: Generate a feature specification document
+      description: Parses a natural language description and generates a structured spec.md content.
+      operationId: generateSpec
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                description:
+                  type: string
+                  description: Natural language feature description (e.g., "Add user login").
+                  example: "As a user, I want to search for businesses in Abuja."
+              required:
+                - description
+      responses:
+        '200':
+          description: Successful spec generation
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  specContent:
+                    type: string
+                    description: Full markdown content of the generated spec.
+                  specPath:
+                    type: string
+                    description: Relative path to saved spec file (if persisted).
+                    example: "specs/generated/spec.md"
+                  ambiguities:
+                    type: array
+                    items:
+                      type: string
+                    description: List of [NEEDS CLARIFICATION] markers found.
+                    example: ["Define vagueness threshold?"]
+                required:
+                  - specContent
+                  - ambiguities
+        '400':
+          description: Invalid input (empty or invalid description)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "No feature description provided"
+        '500':
+          description: Internal server error (e.g., parsing failure)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Failed to generate spec"
+components:
+  schemas:
+    FeatureDescription:
+      type: object
+      properties:
+        description:
+          type: string
+        extractedActors:
+          type: array
+          items:
+            type: string
+    SpecificationDocument:
+      type: object
+      properties:
+        content:
+          type: string
+        sections:
+          type: object
+          properties:
+            userScenarios:
+              type: string
+            requirements:
+              type: object
+              properties:
+                functional:
+                  type: array
+                  items:
+                    type: string

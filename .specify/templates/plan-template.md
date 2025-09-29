@@ -1,4 +1,3 @@
-
 # Implementation Plan: [FEATURE]
 
 **Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
@@ -9,7 +8,7 @@
 1. Load feature spec from Input path
    → If not found: ERROR "No feature spec at {path}"
 2. Fill Technical Context (scan for NEEDS CLARIFICATION)
-   → Detect Project Type from file system structure or context (web=frontend+backend, mobile=app+api)
+   → Detect Project Type from file system structure or context (web=frontend+backend, mobile=app+api, ai-directory=backend+frontend+mobile)
    → Set Structure Decision based on project type
 3. Fill the Constitution Check section based on the content of the constitution document.
 4. Evaluate Constitution Check section below
@@ -34,15 +33,17 @@
 [Extract from feature spec: primary requirement + technical approach from research]
 
 ## Technical Context
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]  
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]  
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]  
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]  
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-**Project Type**: [single/web/mobile - determines source structure]  
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]  
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]  
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: [e.g., TypeScript 5, React Native 0.75 or NEEDS CLARIFICATION]  
+**Primary Dependencies**: [e.g., Next.js, React Native, Prisma or NEEDS CLARIFICATION]  
+**AI/ML Libraries**: [e.g., Cheerio/Puppeteer for scraping, @xenova/transformers for NLP or NEEDS CLARIFICATION]  
+**Storage**: [if applicable, e.g., PostgreSQL with Prisma, AsyncStorage for offline or N/A]  
+**Scraping Tools**: [e.g., Puppeteer, ethical crawlers respecting robots.txt or NEEDS CLARIFICATION]  
+**Testing**: [e.g., Vitest/Jest, Detox for mobile e2e or NEEDS CLARIFICATION]  
+**Target Platform**: [e.g., Web (Chrome/Safari), Android/iOS 14+, or NEEDS CLARIFICATION]
+**Project Type**: [single/web/mobile/ai-directory - determines source structure]  
+**Performance Goals**: [domain-specific, e.g., <200ms search, 60 FPS mobile, 95% data accuracy or NEEDS CLARIFICATION]  
+**Constraints**: [domain-specific, e.g., NDPA compliance, offline caching, ethical scraping or NEEDS CLARIFICATION]  
+**Scale/Scope**: [domain-specific, e.g., 10k listings, multi-language, continuous updates or NEEDS CLARIFICATION]
 
 ## Constitution Check
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
@@ -103,6 +104,32 @@ api/
 
 ios/ or android/
 └── [platform-specific structure: feature modules, UI flows, platform tests]
+
+# [REMOVE IF UNUSED] Option 4: AI Mobile/Web Directory (for FINDABUJA-like projects)
+backend/                 # AI scraping, data management, API
+├── src/
+│   ├── scrapers/        # Puppeteer/Cheerio scripts
+│   ├── ai/              # NLP extraction, dedup models
+│   ├── models/          # Prisma entities (Business, School, etc.)
+│   ├── services/        # Search, recommendation
+│   └── api/             # Routes for search, updates
+└── tests/
+
+apps/web/                # Next.js responsive web
+├── src/
+│   ├── app/
+│   ├── components/
+│   └── lib/
+└── tests/
+
+apps/mobile/             # React Native with Expo
+├── src/
+│   ├── components/
+│   ├── screens/
+│   ├── services/
+│   └── utils/
+├── App.tsx
+└── tests/               # Jest/Detox
 ```
 
 **Structure Decision**: [Document the selected structure and reference the real
@@ -113,6 +140,7 @@ directories captured above]
    - For each NEEDS CLARIFICATION → research task
    - For each dependency → best practices task
    - For each integration → patterns task
+   - For AI features: Ethical scraping guidelines, NLP model selection
 
 2. **Generate and dispatch research agents**:
    ```
@@ -120,6 +148,9 @@ directories captured above]
      Task: "Research {unknown} for {feature context}"
    For each technology choice:
      Task: "Find best practices for {tech} in {domain}"
+   For AI/Compliance:
+     Task: "Research NDPA compliance for data aggregation apps"
+     Task: "Best open-source NLP for entity extraction from web text"
    ```
 
 3. **Consolidate findings** in `research.md` using format:
@@ -133,14 +164,15 @@ directories captured above]
 *Prerequisites: research.md complete*
 
 1. **Extract entities from feature spec** → `data-model.md`:
-   - Entity name, fields, relationships
-   - Validation rules from requirements
-   - State transitions if applicable
+   - Entity name, fields, relationships (e.g., Business: name, address, category; relations to Location)
+   - Validation rules from requirements (Zod schemas)
+   - State transitions if applicable (e.g., verified/unverified listings)
 
 2. **Generate API contracts** from functional requirements:
-   - For each user action → endpoint
-   - Use standard REST/GraphQL patterns
-   - Output OpenAPI/GraphQL schema to `/contracts/`
+   - For each user action → endpoint (e.g., POST /api/scrape, GET /api/search)
+   - Use standard REST patterns for search, updates, recommendations
+   - Output OpenAPI schema to `/contracts/`
+   - Include contracts for AI endpoints (e.g., /ai/extract)
 
 3. **Generate contract tests** from contracts:
    - One test file per endpoint
@@ -149,12 +181,12 @@ directories captured above]
 
 4. **Extract test scenarios** from user stories:
    - Each story → integration test scenario
-   - Quickstart test = story validation steps
+   - Quickstart test = story validation steps, including offline mode
 
 5. **Update agent file incrementally** (O(1) operation):
    - Run `.specify/scripts/powershell/update-agent-context.ps1 -AgentType kilocode`
      **IMPORTANT**: Execute it exactly as specified above. Do not add or remove any arguments.
-   - If exists: Add only NEW tech from current plan
+   - If exists: Add only NEW tech from current plan (e.g., Puppeteer, react-native-maps)
    - Preserve manual additions between markers
    - Update recent changes (keep last 3)
    - Keep under 150 lines for token efficiency
@@ -171,11 +203,13 @@ directories captured above]
 - Each contract → contract test task [P]
 - Each entity → model creation task [P] 
 - Each user story → integration test task
+- AI-specific: Scraping setup, NLP integration tasks
+- Mobile: Platform-specific UI, offline sync tasks
 - Implementation tasks to make tests pass
 
 **Ordering Strategy**:
 - TDD order: Tests before implementation 
-- Dependency order: Models before services before UI
+- Dependency order: Models before services before UI/AI
 - Mark [P] for parallel execution (independent files)
 
 **Estimated Output**: 25-30 numbered, ordered tasks in tasks.md
@@ -187,7 +221,7 @@ directories captured above]
 
 **Phase 3**: Task execution (/tasks command creates tasks.md)  
 **Phase 4**: Implementation (execute tasks.md following constitutional principles)  
-**Phase 5**: Validation (run tests, execute quickstart.md, performance validation)
+**Phase 5**: Validation (run tests, execute quickstart.md, performance validation, compliance audit)
 
 ## Complexity Tracking
 *Fill ONLY if Constitution Check has violations that must be justified*
@@ -196,7 +230,6 @@ directories captured above]
 |-----------|------------|-------------------------------------|
 | [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
 | [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
-
 
 ## Progress Tracking
 *This checklist is updated during execution flow*
@@ -216,4 +249,4 @@ directories captured above]
 - [ ] Complexity deviations documented
 
 ---
-*Based on Constitution v2.1.1 - See `/memory/constitution.md`*
+*Based on Constitution v2.0.0 - See `/memory/constitution.md`*
